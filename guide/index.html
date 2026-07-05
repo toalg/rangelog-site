@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide — Range Log</title>
+  <meta name="description" content="How to use Range Log: session setup, shot logging, chronograph CSV import, the 7-phase truing protocol, analytics, and export." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0c0e0d;
+      --surface:   #111412;
+      --border:    #1e2820;
+      --accent:    #22c55e;
+      --accentDim: #14532d;
+      --text:      #e2ede6;
+      --muted:     #5a7060;
+      --dim:       #3a4a3e;
+      --font-body: system-ui, -apple-system, sans-serif;
+      --font-mono: "SF Mono", "Fira Mono", monospace;
+    }
+
+    html { background: var(--bg); color: var(--text); font-family: var(--font-body); }
+    body { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 0; border-bottom: 1px solid var(--border);
+    }
+    .nav-logo { font-family: var(--font-mono); font-size: 13px; letter-spacing: 3px; color: var(--accent); text-decoration: none; }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-links a { font-size: 12px; letter-spacing: 1px; color: var(--muted); text-decoration: none; text-transform: uppercase; }
+    .nav-links a:hover, .nav-links a[aria-current] { color: var(--text); }
+
+    .page-head { padding: 56px 0 40px; }
+    .page-tag {
+      display: inline-block; font-family: var(--font-mono); font-size: 10px;
+      letter-spacing: 2px; color: var(--accent); border: 1px solid var(--accentDim);
+      padding: 4px 10px; border-radius: 3px; margin-bottom: 20px; text-transform: uppercase;
+    }
+    h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; margin-bottom: 14px; }
+    .page-sub { font-size: 15px; color: var(--muted); line-height: 1.65; max-width: 560px; }
+
+    section { padding: 44px 0; border-top: 1px solid var(--border); }
+    .sec-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 12px; }
+    h2 { font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+    h2 .pill {
+      vertical-align: middle; font-family: var(--font-mono); font-size: 9px;
+      letter-spacing: 1.5px; color: var(--accent); border: 1px solid var(--accentDim);
+      padding: 2px 7px; border-radius: 3px; margin-left: 10px; text-transform: uppercase;
+    }
+    section > p { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 620px; margin-bottom: 18px; }
+    section strong { color: var(--text); font-weight: 600; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 20px 22px; margin-bottom: 12px;
+    }
+    .card h3 { font-size: 13px; letter-spacing: .5px; color: var(--text); margin-bottom: 6px; }
+    .card p { font-size: 13px; color: var(--muted); line-height: 1.65; }
+    .card p + p { margin-top: 8px; }
+    .card code {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      background: rgba(34,197,94,.06); padding: 1px 6px; border-radius: 3px;
+    }
+
+    .phases { display: flex; flex-direction: column; }
+    .phase { display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+    .phase:last-child { border-bottom: none; }
+    .phase-num { font-family: var(--font-mono); font-size: 11px; color: var(--accentDim); min-width: 28px; padding-top: 2px; }
+    .phase h3 { font-size: 13px; color: var(--text); margin-bottom: 4px; }
+    .phase p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    .tip {
+      border-left: 3px solid var(--accent); background: var(--surface);
+      padding: 14px 18px; border-radius: 0 8px 8px 0; margin-bottom: 10px;
+    }
+    .tip p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+    .tip strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 36px 0; margin-top: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 16px;
+    }
+    .footer-logo { font-family: var(--font-mono); font-size: 11px; letter-spacing: 2px; color: var(--muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a { font-size: 12px; color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { width: 100%; font-size: 11px; color: var(--dim); }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a class="nav-logo" href="../">RANGE LOG</a>
+    <div class="nav-links">
+      <a href="../">Home</a>
+      <a href="./" aria-current="page">Guide</a>
+      <a href="../changelog/">Changelog</a>
+      <a href="../privacy/">Privacy</a>
+    </div>
+  </nav>
+
+  <div class="page-head">
+    <div class="page-tag">Field Guide</div>
+    <h1>How to run a session.</h1>
+    <p class="page-sub">
+      Range Log mirrors the workflow of a precision shooter at the bench: set up the session,
+      log every shot, true your solver, review the data, export the record. Five tabs, in order.
+    </p>
+  </div>
+
+  <!-- SESSION -->
+  <section>
+    <div class="sec-tag">Tab 1 · ⚙</div>
+    <h2>Session</h2>
+    <p>Everything about <strong>this specific session</strong> — the load, the rifle, and the conditions. Fill it in before the first shot; it takes about 90 seconds.</p>
+
+    <div class="card">
+      <h3>Load Data</h3>
+      <p>Bullet &amp; lot, powder &amp; charge, CBTO, primer, neck tension, case &amp; firing count, annealing status. This is the recipe you're proving today.</p>
+    </div>
+    <div class="card">
+      <h3>Rifle &amp; Optic</h3>
+      <p>Barrel length, twist rate, suppressor, scope and zero distance. Changes rarely — carried forward from your last session.</p>
+    </div>
+    <div class="card">
+      <h3>Kestrel Conditions</h3>
+      <p>Station pressure, temperature, humidity, wind speed &amp; direction, mirage.</p>
+      <p><strong>Use station pressure, not density altitude</strong> — enter the Kestrel's station pressure directly into your solver, not baro or DA.</p>
+    </div>
+    <div class="card">
+      <h3>Ballistic Solver</h3>
+      <p>The MV and BC/CDM currently in your solver, plus its 1000yd predicted solution. This is the baseline the truing protocol works against.</p>
+    </div>
+  </section>
+
+  <!-- SHOTS -->
+  <section>
+    <div class="sec-tag">Tab 2 · ◎</div>
+    <h2>Shots</h2>
+    <p>The shot log. Two ways to feed it:</p>
+
+    <div class="card">
+      <h3>Manual entry</h3>
+      <p>Tap the <code>+</code> button after each shot: velocity, flag (<code>NORMAL</code> / <code>TEST</code> / <code>ANOMALY</code>), condition changes, and notes. Flagging test and anomaly shots keeps them out of your statistics.</p>
+    </div>
+    <div class="card">
+      <h3>Chronograph CSV import</h3>
+      <p>Export the session CSV from your chronograph (Garmin Xero C1 format supported) and import it with one tap — every shot lands in the log with velocities, times, and summary stats.</p>
+      <p>Outliers beyond <code>±2 SD</code> are flagged automatically. Re-importing into the same session warns you first.</p>
+    </div>
+    <div class="card">
+      <h3>Shot cards</h3>
+      <p>Expand any shot to record distance, predicted vs. actual dialed MIL (the app computes the delta), call/POI, and solver notes. The velocity dot shows how far the shot sits from your session average.</p>
+    </div>
+  </section>
+
+  <!-- TRUING -->
+  <section>
+    <div class="sec-tag">Tab 3 · ◈</div>
+    <h2>Truing Protocol <span class="pill">Pro</span></h2>
+    <p>A guided 7-phase protocol for truing your ballistic solver. The core idea: <strong>you adjust the math, not the rifle</strong> — MV first at mid-range, then BC at distance, one variable at a time.</p>
+
+    <div class="phases">
+      <div class="phase"><div class="phase-num">01</div><div><h3>Concepts</h3><p>The mental model — what truing actually is, why MV dominates at 300–600yd and BC at 800yd+, and how delta (predicted − actual dialed) drives every adjustment.</p></div></div>
+      <div class="phase"><div class="phase-num">02</div><div><h3>Pre-Range</h3><p>Checklist before you leave: chronograph charged, Kestrel calibrated, solver profile loaded, targets and dope card printed.</p></div></div>
+      <div class="phase"><div class="phase-num">03</div><div><h3>Zero</h3><p>Confirm your 100yd zero and log every shot over the chrono — including zero shots. Document cold bore.</p></div></div>
+      <div class="phase"><div class="phase-num">04</div><div><h3>500yd — True MV</h3><p>Shoot at 500, compare predicted vs. actual dialed correction, and adjust the solver's muzzle velocity until they agree. Your chronograph average is the anchor.</p></div></div>
+      <div class="phase"><div class="phase-num">05</div><div><h3>1000yd — True BC</h3><p>With MV locked, shoot at 1000 and adjust BC/CDM to close the remaining delta. Do not touch MV again.</p></div></div>
+      <div class="phase"><div class="phase-num">06</div><div><h3>Confirm</h3><p>Re-shoot both distances against the trued solution. Record the confirmed MV, BC, and drops.</p></div></div>
+      <div class="phase"><div class="phase-num">07</div><div><h3>Post-Range</h3><p>Structured debrief — what worked, what didn't, environmental notes, and the editable post-range checklist for your export.</p></div></div>
+    </div>
+  </section>
+
+  <!-- DATA -->
+  <section>
+    <div class="sec-tag">Tab 4 · ◻</div>
+    <h2>Data <span class="pill">Pro</span></h2>
+    <p>Session analytics computed from your shot log:</p>
+    <div class="card">
+      <h3>Velocity analysis</h3>
+      <p>Velocity chart across the session, average, SD with a plain-language assessment, extreme spread, and a distribution histogram. Test and anomaly shots are excluded so the numbers reflect your actual load.</p>
+    </div>
+  </section>
+
+  <!-- EXPORT -->
+  <section>
+    <div class="sec-tag">Tab 5 · ↑</div>
+    <h2>Export</h2>
+    <p>One tap generates a clean <strong>Markdown session report</strong> — load table, conditions, solver settings, velocity stats, the full shot log with deltas, truing results, and your debrief. Share it anywhere: forum post, training log, or load-development archive.</p>
+  </section>
+
+  <!-- Field tips -->
+  <section>
+    <div class="sec-tag">Field Tips</div>
+    <h2>Getting clean data</h2>
+    <div class="tip"><p><strong>Chrono every shot, including zero shots.</strong> Don't selectively record — your SD is only honest if every round is in the sample.</p></div>
+    <div class="tip"><p><strong>Flag ruthlessly.</strong> A cold-bore shot or a called flyer marked <code>TEST</code>/<code>ANOMALY</code> keeps your statistics meaningful without deleting the record.</p></div>
+    <div class="tip"><p><strong>One calm session gets you close.</strong> Two sessions in different conditions locks your trued profile in.</p></div>
+  </section>
+
+  <footer>
+    <div class="footer-logo">RANGE LOG</div>
+    <div class="footer-links">
+      <a href="../privacy/">Privacy Policy</a>
+      <a href="mailto:glenntoal2013@gmail.com">Support</a>
+    </div>
+    <div class="footer-copy">
+      &copy; <span id="yr"></span> Range Log. All rights reserved.
+    </div>
+  </footer>
+
+  <script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
